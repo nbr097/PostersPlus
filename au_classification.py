@@ -154,35 +154,56 @@ async def fetch_au_certification(client, tmdb_key: str, media_type: str, tmdb_id
 
 
 def draw_imdb_rt_footer(image, imdb_rating, rt_rating):
-    """IMDb + Rotten Tomatoes centred at the bottom, Offstage-style."""
-    parts = []
-    if isinstance(imdb_rating, (int, float)):
-        parts.append(f"IMDb {imdb_rating:.1f}")
-    if isinstance(rt_rating, (int, float)):
-        parts.append(f"RT {round(rt_rating)}%")
-    if not parts:
-        return
+    """IMDb pill + RT tomato with scores, centred at the bottom."""
     from PIL import ImageDraw, ImageFont
     import os
+    items = []
+    if isinstance(imdb_rating, (int, float)):
+        items.append(("imdb", f"{imdb_rating:.1f}"))
+    if isinstance(rt_rating, (int, float)):
+        items.append(("rt", f"{round(rt_rating)}%"))
+    if not items:
+        return
     width, height = image.size
     font_size = max(14, int(width * 0.052))
-    font = None
+    font = small = None
     for candidate in ("Inter-Bold.ttf", "DejaVuSans-Bold.ttf"):
         for base in (os.path.join(os.path.dirname(__file__), "fonts"), "/usr/share/fonts/truetype/dejavu"):
             try:
                 font = ImageFont.truetype(os.path.join(base, candidate), font_size)
+                small = ImageFont.truetype(os.path.join(base, candidate), int(font_size * 0.62))
                 break
             except Exception:
                 continue
         if font:
             break
     if font is None:
-        font = ImageFont.load_default()
-    text = "   ".join(parts)
+        font = small = ImageFont.load_default()
     draw = ImageDraw.Draw(image)
-    bbox = draw.textbbox((0, 0), text, font=font)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    x = (width - tw) / 2 - bbox[0]
-    y = height - th - int(height * 0.035) - bbox[1]
-    draw.text((x + 2, y + 2), text, font=font, fill=(0, 0, 0, 200))
-    draw.text((x, y), text, font=font, fill=(255, 255, 255, 255))
+    gap = int(width * 0.045)
+    logo_w = int(font_size * 1.55)
+    widths = []
+    for kind, text in items:
+        bbox = draw.textbbox((0, 0), text, font=font)
+        widths.append(logo_w + int(width * 0.014) + bbox[2] - bbox[0])
+    total = sum(widths) + gap * (len(items) - 1)
+    x = (width - total) / 2
+    cy = height - int(height * 0.045)
+    for (kind, text), w in zip(items, widths):
+        if kind == "imdb":
+            lh = int(font_size * 0.92)
+            draw.rounded_rectangle([x, cy - lh/2, x + logo_w, cy + lh/2], radius=int(lh*0.22), fill=(245, 197, 24, 255))
+            bbox = draw.textbbox((0, 0), "IMDb", font=small)
+            draw.text((x + (logo_w - (bbox[2]-bbox[0]))/2 - bbox[0], cy - (bbox[3]-bbox[1])/2 - bbox[1]), "IMDb", font=small, fill=(0, 0, 0, 255))
+        else:
+            r = font_size * 0.52
+            cx = x + logo_w / 2
+            draw.ellipse([cx - r, cy - r + 2, cx + r, cy + r + 2], fill=(250, 50, 10, 255))
+            draw.ellipse([cx - r*0.55, cy - r*0.75, cx - r*0.05, cy - r*0.25], fill=(255, 120, 90, 255))
+            draw.polygon([(cx - r*0.7, cy - r*0.72), (cx, cy - r*1.18), (cx + r*0.7, cy - r*0.72), (cx, cy - r*0.5)], fill=(0, 140, 60, 255))
+        tx = x + logo_w + int(width * 0.014)
+        bbox = draw.textbbox((0, 0), text, font=font)
+        draw.text((tx - bbox[0] + 2, cy - (bbox[3]-bbox[1])/2 - bbox[1] + 2), text, font=font, fill=(0, 0, 0, 200))
+        draw.text((tx - bbox[0], cy - (bbox[3]-bbox[1])/2 - bbox[1]), text, font=font, fill=(255, 255, 255, 255))
+        x += w + gap
+
