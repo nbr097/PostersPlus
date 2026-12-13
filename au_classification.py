@@ -151,3 +151,38 @@ async def fetch_au_certification(client, tmdb_key: str, media_type: str, tmdb_id
 
     _cert_cache[cache_key] = cert
     return cert
+
+
+def draw_imdb_rt_footer(image, imdb_rating, rt_rating):
+    """IMDb + Rotten Tomatoes centred at the bottom, Offstage-style."""
+    parts = []
+    if isinstance(imdb_rating, (int, float)):
+        parts.append(f"IMDb {imdb_rating:.1f}")
+    if isinstance(rt_rating, (int, float)):
+        parts.append(f"RT {round(rt_rating)}%")
+    if not parts:
+        return
+    from PIL import ImageDraw, ImageFont
+    import os
+    width, height = image.size
+    font_size = max(14, int(width * 0.052))
+    font = None
+    for candidate in ("Inter-Bold.ttf", "DejaVuSans-Bold.ttf"):
+        for base in (os.path.join(os.path.dirname(__file__), "fonts"), "/usr/share/fonts/truetype/dejavu"):
+            try:
+                font = ImageFont.truetype(os.path.join(base, candidate), font_size)
+                break
+            except Exception:
+                continue
+        if font:
+            break
+    if font is None:
+        font = ImageFont.load_default()
+    text = "   ".join(parts)
+    draw = ImageDraw.Draw(image)
+    bbox = draw.textbbox((0, 0), text, font=font)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    x = (width - tw) / 2 - bbox[0]
+    y = height - th - int(height * 0.035) - bbox[1]
+    draw.text((x + 2, y + 2), text, font=font, fill=(0, 0, 0, 200))
+    draw.text((x, y), text, font=font, fill=(255, 255, 255, 255))

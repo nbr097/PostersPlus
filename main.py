@@ -701,7 +701,7 @@ async def _background_quality_fetch(
 
 # Local imports
 from age_badge import draw_quality_age_badge, draw_quality_corner_bookmark, draw_tier_bar, _score_points
-from au_classification import draw_au_classification_badge, fetch_au_certification
+from au_classification import draw_au_classification_badge, draw_imdb_rt_footer, fetch_au_certification
 from landscape import build_landscape
 from awards import _dominant_cluster, _is_skin_tone, dominant_frost_rgb
 from awards import FETCH_FAILED, _RateLimited, draw_award_badge, draw_award_sash, parse_mdblist_awards, reconcile_cached_awards
@@ -2753,6 +2753,8 @@ def build_poster(
     release_year: str | None = None,
     age_rating: int | None = None,
     au_certification: str | None = None,
+    imdb_rating=None,
+    rt_rating=None,
     no_poster: bool = False,
     has_burned_in_text: bool = False,
 ) -> Image.Image:
@@ -3010,6 +3012,7 @@ def build_poster(
             au_certification,
             badge_height=cfg.badge_height,
         )
+        draw_imdb_rt_footer(image, imdb_rating, rt_rating)
 
     elif mode == 3:
         # Age rating only — always silver, no quality dependency
@@ -6310,6 +6313,8 @@ async def get_preset_poster(preset: str, type: str, imdb_id: str, shape: str = "
         )
         _bp_args = dict(
             au_certification=_au_cert,
+            imdb_rating=(ratings_dict.get('imdb') if isinstance(ratings_dict, dict) else None),
+            rt_rating=(ratings_dict.get('tomatoes') if isinstance(ratings_dict, dict) else None),
             logo=logo if (_overlay_logo and logo) else None,
             fallback_title=(
                 title if is_no_poster
@@ -8385,6 +8390,8 @@ async def get_poster(
         )
         _bp_args = dict(
             au_certification=_au_cert,
+            imdb_rating=(ratings_dict.get('imdb') if isinstance(ratings_dict, dict) else None),
+            rt_rating=(ratings_dict.get('tomatoes') if isinstance(ratings_dict, dict) else None),
             logo=logo if (is_textless and not is_no_poster and not rcfg.textless
                           and not _suppress_overlay) else None,
             fallback_title=(
