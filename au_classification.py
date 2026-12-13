@@ -8,9 +8,8 @@
 #
 # Certification comes from TMDB (movie release_dates / tv content_ratings),
 # preferring the Australian rating and falling back to the US one, which
-# is then mapped to its closest Australian equivalent (TV-MA -> MA15+,
-# PG-13 -> PG, TV-14 -> M, ...). A US R straddles MA15+/R18+ in Australia
-# and is deliberately left unmapped rather than guessed.
+# is then mapped to its closest Australian equivalent (PG-13 -> M,
+# R -> MA15+, NC-17 -> R18+, TV-MA -> MA15+, TV-14 -> M, ...).
 
 from __future__ import annotations
 
@@ -38,7 +37,9 @@ _FALLBACK_ICONS: dict[str, str] = {
     "TV-PG": "PG",
     "TV-14": "M",
     "TV-MA": "MA15",
-    "PG-13": "PG",
+    "PG-13": "M",
+    "R": "MA15",
+    "NC-17": "R18",
 }
 
 _icon_cache: dict[str, Image.Image] = {}
