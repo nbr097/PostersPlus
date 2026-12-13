@@ -3468,6 +3468,7 @@ try{if(localStorage.getItem('postersplus_theme')==='light')document.documentElem
                 <option value="5">Combined Badge</option>
                 <option value="1">Quality Age Rating</option>
                 <option value="3">Age Rating Only</option>
+                <option value="7">Australian Classification</option>
               </select>
             </div>
             <div class="field" id="badge-min-score-field" style="display:none">
@@ -4351,6 +4352,7 @@ const BADGE_MODE_TIPS = {
   1: 'The font colour reflects stream quality, following medal tiers.',
   4: 'A medal-coloured marker based on stream quality.',
   5: 'Minimalist text badge: resolution · visual tag, pip coloured by source. Needs both resolution and source; visual tag defaults to SDR if absent.',
+  7: 'The authentic Australian classification symbol (G, PG, M, MA15+, R18+, X18+) in the top-right corner. Certification comes from TMDB, preferring the Australian rating with US ratings mapped to their closest equivalent.',
   6: 'A small corner bookmark coloured by the same quality tier as Quality Notch. Clients render posters at different scales, so Badge Size usually needs adjusting to suit yours.',
 };
 
@@ -4368,8 +4370,8 @@ function updateBadgeModeHint() {
   // those knobs only mean anything when there's a badge being placed.  Gap is
   // already mode-2-only and stays nested under this wrapper, so it follows.
   document.getElementById('badge-layout-fields').style.display     = hidden ? 'none' : '';
-  document.getElementById('badge-x-field').style.display           = mode === 6 ? 'none' : '';
-  document.getElementById('badge-y-field').style.display           = mode === 6 ? 'none' : '';
+  document.getElementById('badge-x-field').style.display           = mode === 6 || mode === 7 ? 'none' : '';
+  document.getElementById('badge-y-field').style.display           = mode === 6 || mode === 7 ? 'none' : '';
   if (!hidden) {
     document.getElementById('cfg-badge-h').value = mode === 6 ? 30 : mode === 4 ? 20 : mode === 2 ? 32 : mode === 5 ? 28 : 36;
     if ([1,2,4,5,6].includes(mode)) {

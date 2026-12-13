@@ -251,6 +251,7 @@ PRESETS: dict[str, dict[str, str]] = {
         'sash_height_ratio': '0.135',
         'badge_display_mode': '0',
     },
+    'offstage_au': {'name': 'Offstage AU', 'description': 'Authentic Australian classification symbol top-right with IMDb and Rotten Tomatoes centred at the bottom, mirroring the Offstage media app.', 'screenshot': '/static/presets/preset1.webp'},
     'bar_notch_oa': {
         'primary_client': 'stremio_tv_nuvio',
         'top_gradient': 'medium',
@@ -576,6 +577,27 @@ PRESETS: dict[str, dict[str, str]] = {
         'sash_height_ratio': '0.120',
         'sash_priority': 'wins,gg_wins,festival,pic_noms,gg_noms,studio,director,cast,trending,cult,foreign,new_release,metacritic,true_story,structural,release_status',
         'badge_display_mode': '0',
+    },
+    # Offstage-style (fork addition): authentic Australian classification
+    # symbol top-right, IMDb + Rotten Tomatoes centred over the bottom
+    # gradient, no sash. Mirrors the Offstage media app's poster design.
+    'offstage_au': {
+        'primary_client': 'stremio_tv_nuvio',
+        'top_gradient': 'low',
+        'bottom_gradient': 'medium',
+        'fallback_to_imdb': 'true',
+        'imdb_rating_source': 'fallback',
+        'rating_display_mode': '3',
+        'minimalist_center': 'true',
+        'minimalist_mode_font_size_ratio': '0.060',
+        'rating_text_color': 'FFFFFF',
+        'movie_weights': 'imdb:0.50,tomatoes:0.50',
+        'tv_weights': 'imdb:0.50,tomatoes:0.50',
+        'use_original_art': 'true',
+        'fallback_bg_style': 'photoreal',
+        'sash_mode': 'hidden',
+        'badge_display_mode': '7',
+        'badge_height': '44',
     },
 }
 

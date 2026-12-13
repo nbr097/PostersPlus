@@ -701,6 +701,7 @@ async def _background_quality_fetch(
 
 # Local imports
 from age_badge import draw_quality_age_badge, draw_quality_corner_bookmark, draw_tier_bar, _score_points
+from au_classification import draw_au_classification_badge, fetch_au_certification
 from landscape import build_landscape
 from awards import _dominant_cluster, _is_skin_tone, dominant_frost_rgb
 from awards import FETCH_FAILED, _RateLimited, draw_award_badge, draw_award_sash, parse_mdblist_awards, reconcile_cached_awards
@@ -1632,7 +1633,7 @@ def build_request_config(params: dict) -> RequestConfig:
     cfg.greyscale_no_quality    = _b("greyscale_no_quality",    cfg.greyscale_no_quality)
     cfg.score_color_mode        = _i("score_color_mode",       cfg.score_color_mode,       0,   3)
     cfg.score_custom_palette    = parse_custom_score_palette(params.get("score_custom_palette"))
-    cfg.badge_display_mode      = _i("badge_display_mode",     cfg.badge_display_mode,     0,   6)
+    cfg.badge_display_mode      = _i("badge_display_mode",     cfg.badge_display_mode,     0,   7)
     cfg.rating_display_mode     = _i("rating_display_mode",    cfg.rating_display_mode,    0,   4)
 
     if "show_quality_badges" in params and "badge_display_mode" not in params:
@@ -2751,6 +2752,7 @@ def build_poster(
     quality_tokens: list[str] | None = None,
     release_year: str | None = None,
     age_rating: int | None = None,
+    au_certification: str | None = None,
     no_poster: bool = False,
     has_burned_in_text: bool = False,
 ) -> Image.Image:
@@ -2998,6 +3000,14 @@ def build_poster(
             _tokens_1,
             anchor_x_ratio=cfg.badge_anchor_x,
             anchor_y_ratio=cfg.badge_anchor_y,
+            badge_height=cfg.badge_height,
+        )
+
+    elif mode == 7:
+        # Australian classification symbol, top-right (Offstage-style).
+        draw_au_classification_badge(
+            image,
+            au_certification,
             badge_height=cfg.badge_height,
         )
 
@@ -6293,7 +6303,13 @@ async def get_preset_poster(preset: str, type: str, imdb_id: str, shape: str = "
             recent_digital_release_date=_recent_digital_release_date,
         )
 
+        _au_cert = (
+            await fetch_au_certification(client, effective_tmdb_key, type, tmdb_id)
+            if rcfg.badge_display_mode == 7 and not _is_landscape
+            else None
+        )
         _bp_args = dict(
+            au_certification=_au_cert,
             logo=logo if (_overlay_logo and logo) else None,
             fallback_title=(
                 title if is_no_poster
@@ -8362,7 +8378,13 @@ async def get_poster(
 
         # Offload CPU-bound PIL compositing + JPEG encoding to the thread pool
         # so the event loop stays free for concurrent requests.
+        _au_cert = (
+            await fetch_au_certification(client, effective_tmdb_key, type, tmdb_id)
+            if rcfg.badge_display_mode == 7 and not _is_landscape
+            else None
+        )
         _bp_args = dict(
+            au_certification=_au_cert,
             logo=logo if (is_textless and not is_no_poster and not rcfg.textless
                           and not _suppress_overlay) else None,
             fallback_title=(
